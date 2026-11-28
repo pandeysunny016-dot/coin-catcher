@@ -9,18 +9,21 @@ public class Catcher : MonoBehaviour
 
     void Awake()
     {
-        
         if (GetComponent<BoxCollider2D>() == null)
             gameObject.AddComponent<BoxCollider2D>();
 
-        
+        // Rigidbody2D is required for OnTriggerEnter2D to fire
+        Rigidbody2D rb = GetComponent<Rigidbody2D>();
+        if (rb == null)
+            rb = gameObject.AddComponent<Rigidbody2D>();
+        rb.bodyType = RigidbodyType2D.Kinematic;
+
         if (GameManager.Instance == null)
         {
             GameObject gm = new GameObject("GameManager");
             gm.AddComponent<GameManager>();
         }
 
-        
         if (FindFirstObjectByType<CoinSpawner>() == null)
         {
             GameObject spawner = new GameObject("CoinSpawner");
@@ -31,6 +34,7 @@ public class Catcher : MonoBehaviour
     void Start()
     {
         
+        
     }
 
     void Update()
@@ -39,10 +43,13 @@ public class Catcher : MonoBehaviour
             return;
 
         float input = 0f;
-        if (Keyboard.current.leftArrowKey.isPressed || Keyboard.current.aKey.isPressed)
-            input = -1f;
-        else if (Keyboard.current.rightArrowKey.isPressed || Keyboard.current.dKey.isPressed)
-            input = 1f;
+        if (Keyboard.current != null)
+        {
+            if (Keyboard.current.leftArrowKey.isPressed || Keyboard.current.aKey.isPressed)
+                input = -1f;
+            else if (Keyboard.current.rightArrowKey.isPressed || Keyboard.current.dKey.isPressed)
+                input = 1f;
+        }
 
         transform.Translate(speed * input * Vector3.right * Time.deltaTime);
 

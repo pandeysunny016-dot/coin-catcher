@@ -42,10 +42,13 @@ public class CoinSpawner : MonoBehaviour
         sr.sprite = CreateCircleSprite();
         sr.color  = Color.yellow;
 
-        // Physics: trigger collider (no gravity — we move it ourselves)
+        // Physics: trigger collider + kinematic Rigidbody2D so OnTriggerEnter2D fires
         CircleCollider2D col = coin.AddComponent<CircleCollider2D>();
         col.isTrigger = true;
         col.radius    = 0.4f;
+
+        Rigidbody2D rb = coin.AddComponent<Rigidbody2D>();
+        rb.bodyType = RigidbodyType2D.Kinematic;
 
         // Coin behaviour
         coin.AddComponent<Coin>();
