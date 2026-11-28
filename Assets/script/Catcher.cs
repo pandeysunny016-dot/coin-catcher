@@ -9,18 +9,18 @@ public class Catcher : MonoBehaviour
 
     void Awake()
     {
-        // Auto-add a BoxCollider2D if missing
+        
         if (GetComponent<BoxCollider2D>() == null)
             gameObject.AddComponent<BoxCollider2D>();
 
-        // Auto-create GameManager if missing
+        
         if (GameManager.Instance == null)
         {
             GameObject gm = new GameObject("GameManager");
             gm.AddComponent<GameManager>();
         }
 
-        // Auto-create CoinSpawner if missing
+        
         if (FindFirstObjectByType<CoinSpawner>() == null)
         {
             GameObject spawner = new GameObject("CoinSpawner");
@@ -30,7 +30,7 @@ public class Catcher : MonoBehaviour
 
     void Start()
     {
-        // No tag needed — Coin.cs detects collision via GetComponent<Catcher>()
+        
     }
 
     void Update()
