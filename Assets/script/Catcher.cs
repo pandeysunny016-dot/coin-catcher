@@ -17,6 +17,7 @@ public class Catcher : MonoBehaviour
         if (rb == null)
             rb = gameObject.AddComponent<Rigidbody2D>();
         rb.bodyType = RigidbodyType2D.Kinematic;
+        rb.useFullKinematicContacts = true;
 
         if (GameManager.Instance == null)
         {
