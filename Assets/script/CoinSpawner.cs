@@ -48,9 +48,9 @@ public class CoinSpawner : MonoBehaviour
         col.radius    = 0.4f;
 
         Rigidbody2D rb = coin.AddComponent<Rigidbody2D>();
-        rb.bodyType    = RigidbodyType2D.Dynamic;
-        rb.gravityScale = 0f;
-        rb.constraints = RigidbodyConstraints2D.FreezeRotation;
+        rb.bodyType     = RigidbodyType2D.Dynamic;
+        rb.gravityScale = 0.6f; // Natural free fall
+        rb.constraints  = RigidbodyConstraints2D.FreezeRotation;
 
         // Coin behaviour
         coin.AddComponent<Coin>();
