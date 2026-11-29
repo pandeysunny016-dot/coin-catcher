@@ -3,19 +3,21 @@ using UnityEngine;
 public class CoinSpawner : MonoBehaviour
 {
     [Header("Spawn Settings")]
-    public float spawnInterval = 1.5f;
-    public float spawnRangeX  = 7f;
-    public float spawnY       = 6f;
+    public float spawnInterval = 1.4f;
+    public float spawnRangeX   = 7f;
+    public float spawnY        = 6f;
 
     [Header("Difficulty")]
     public float minInterval    = 0.4f;
     public float difficultyRate = 0.02f;   // seconds removed from interval per second
 
     private float timer = 0f;
+    private Sprite cachedCircleSprite;
 
     void Update()
     {
-        if (GameManager.Instance != null && GameManager.Instance.isGameOver) return;
+        if (GameManager.Instance != null && (GameManager.Instance.isGameOver || GameManager.Instance.isPaused))
+            return;
 
         // Gradually speed up spawning
         spawnInterval = Mathf.Max(minInterval, spawnInterval - difficultyRate * Time.deltaTime);
@@ -23,42 +25,78 @@ public class CoinSpawner : MonoBehaviour
         timer += Time.deltaTime;
         if (timer >= spawnInterval)
         {
-            SpawnCoin();
+            SpawnItem();
             timer = 0f;
         }
     }
 
-    void SpawnCoin()
+    void SpawnItem()
     {
         float x = Random.Range(-spawnRangeX, spawnRangeX);
         Vector3 pos = new Vector3(x, spawnY, 0f);
 
-        // Build the coin entirely in code — no prefab needed
-        GameObject coin = new GameObject("Coin");
-        coin.transform.position = pos;
+        // Pick item type by probability
+        float roll = Random.value;
+        FallingItemType type = FallingItemType.GoldCoin;
+        if (roll < 0.15f)
+            type = FallingItemType.Bomb;
+        else if (roll < 0.25f)
+            type = FallingItemType.BonusGem;
+        else if (roll < 0.30f)
+            type = FallingItemType.ExtraLife;
 
-        // Yellow circle sprite
-        SpriteRenderer sr = coin.AddComponent<SpriteRenderer>();
-        sr.sprite = CreateCircleSprite();
-        sr.color  = Color.yellow;
+        GameObject item = new GameObject(type.ToString());
+        item.transform.position = pos;
 
-        // Physics: trigger collider + Dynamic Rigidbody2D (gravity 0) so OnTriggerEnter2D always fires
-        CircleCollider2D col = coin.AddComponent<CircleCollider2D>();
+        SpriteRenderer sr = item.AddComponent<SpriteRenderer>();
+        sr.sprite = GetCircleSprite();
+
+        CircleCollider2D col = item.AddComponent<CircleCollider2D>();
         col.isTrigger = true;
         col.radius    = 0.4f;
 
-        Rigidbody2D rb = coin.AddComponent<Rigidbody2D>();
-        rb.bodyType     = RigidbodyType2D.Dynamic;
-        rb.gravityScale = 0.6f; // Natural free fall
-        rb.constraints  = RigidbodyConstraints2D.FreezeRotation;
+        Rigidbody2D rb = item.AddComponent<Rigidbody2D>();
+        rb.bodyType    = RigidbodyType2D.Dynamic;
+        rb.constraints = RigidbodyConstraints2D.FreezeRotation;
 
-        // Coin behaviour
-        coin.AddComponent<Coin>();
+        Coin coin = item.AddComponent<Coin>();
+        coin.itemType = type;
+
+        switch (type)
+        {
+            case FallingItemType.GoldCoin:
+                sr.color        = Color.yellow;
+                rb.gravityScale = 0.6f;
+                coin.scoreValue = 10;
+                break;
+
+            case FallingItemType.BonusGem:
+                sr.color              = Color.cyan;
+                item.transform.localScale = new Vector3(0.8f, 0.8f, 1f);
+                rb.gravityScale       = 0.85f; // faster!
+                coin.scoreValue       = 30;
+                break;
+
+            case FallingItemType.ExtraLife:
+                sr.color              = Color.green;
+                item.transform.localScale = new Vector3(0.85f, 0.85f, 1f);
+                rb.gravityScale       = 0.55f;
+                coin.scoreValue       = 0;
+                break;
+
+            case FallingItemType.Bomb:
+                sr.color              = new Color(0.95f, 0.15f, 0.15f); // bright red danger
+                item.transform.localScale = new Vector3(1.1f, 1.1f, 1f);
+                rb.gravityScale       = 0.65f;
+                coin.scoreValue       = 0;
+                break;
+        }
     }
 
-    // Generates a simple filled-circle sprite at runtime
-    Sprite CreateCircleSprite()
+    Sprite GetCircleSprite()
     {
+        if (cachedCircleSprite != null) return cachedCircleSprite;
+
         int size = 64;
         Texture2D tex = new Texture2D(size, size);
         Vector2 center = new Vector2(size / 2f, size / 2f);
@@ -71,6 +109,7 @@ public class CoinSpawner : MonoBehaviour
                 tex.SetPixel(x, y, dist <= radius ? Color.white : Color.clear);
             }
         tex.Apply();
-        return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 64f);
+        cachedCircleSprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 64f);
+        return cachedCircleSprite;
     }
 }
