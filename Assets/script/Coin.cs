@@ -11,7 +11,7 @@ public enum FallingItemType
 public class Coin : MonoBehaviour
 {
     public FallingItemType itemType = FallingItemType.GoldCoin;
-    public float destroyY   = -6f;
+    public float destroyY   = -5.5f;
     public int   scoreValue = 10;
 
     void Update()

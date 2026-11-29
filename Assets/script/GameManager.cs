@@ -10,13 +10,13 @@ public class GameManager : MonoBehaviour
 {
     public static GameManager Instance;
 
-    [HideInInspector] public int score = 0;
-    [HideInInspector] public int highScore = 0;
-    [HideInInspector] public int lives = 3;
-    [HideInInspector] public int maxLives = 5;
-    [HideInInspector] public int combo = 0;
-    [HideInInspector] public bool isGameOver = false;
-    [HideInInspector] public bool isPaused = false;
+    [System.NonSerialized] public int score = 0;
+    [System.NonSerialized] public int highScore = 0;
+    [System.NonSerialized] public int lives = 3;
+    [System.NonSerialized] public int maxLives = 5;
+    [System.NonSerialized] public int combo = 0;
+    [System.NonSerialized] public bool isGameOver = false;
+    [System.NonSerialized] public bool isPaused = false;
 
     private Canvas mainCanvas;
     private Text scoreText;

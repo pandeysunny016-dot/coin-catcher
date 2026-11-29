@@ -28,7 +28,7 @@ public class Catcher : MonoBehaviour
         if (sr != null)
             originalColor = sr.color;
 
-        if (GameManager.Instance == null)
+        if (GameManager.Instance == null && FindFirstObjectByType<GameManager>() == null)
         {
             GameObject gm = new GameObject("GameManager");
             gm.AddComponent<GameManager>();
